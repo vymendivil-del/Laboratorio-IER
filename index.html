@@ -3,211 +3,549 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor Meteorológico de la UPCH</title>
+  <title>Laboratorio de Diseño y Simulación de Tecnologías Renovables | IER - UPCH</title>
+  <!-- Chart.js para las gráficas históricas de la estación meteorológica -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
+      /* Paleta basada en el logo de Ingeniería en Energías Renovables (IER) */
+      --ier-orange: #ea580c;      /* Energía Solar / Dinamismo */
+      --ier-orange-light: #fff7ed;
+      --ier-green: #15803d;       /* Sustentabilidad / Medio Ambiente */
+      --ier-green-light: #f0fdf4;
+      --ier-blue: #1e3a8a;        /* Tecnología / Viento / Simulación */
+      --ier-blue-dark: #0f172a;   /* Fondos institucionales oscuros */
+      --ier-blue-light: #eff6ff;
+      
+      --bg: #f8fafc;
       --surface: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #0f766e;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      line-height: 1.6;
       overflow-x: hidden;
     }
 
-    /* Marca de agua sutil repetida de la institución en el fondo */
-    .watermark-bg {
-      position: fixed;
-      inset: -30%;
-      pointer-events: none;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(220px, 1fr));
-      gap: 64px 48px;
-      align-content: center;
-      justify-items: center;
-      transform: rotate(-20deg);
-      z-index: 0;
-      user-select: none;
+    /* =========================================================
+       1. CINTILLO SUPERIOR EN VIVO (SIN TARJETAS, SOLO COLORES)
+       ========================================================= */
+    .live-ticker {
+      background-color: var(--ier-blue-dark);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      padding: 8px 20px;
+      border-bottom: 2px solid var(--ier-orange);
     }
 
-    .watermark-bg span {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: rgba(15, 23, 42, 0.04);
-      text-align: center;
-      letter-spacing: 0.04em;
-    }
-
-    .container {
-      max-width: 1040px;
-      width: 100%;
+    .ticker-container {
+      max-width: 1200px;
       margin: 0 auto;
-      flex: 1;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Tarjeta superior */
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 24px 0;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-      overflow: hidden;
-    }
-
-    .header-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+    }
+
+    .ticker-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .ticker-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .ticker-item {
+      font-weight: 600;
+    }
+
+    .t-solar { color: #fb923c; }   /* Naranja claro */
+    .t-viento { color: #38bdf8; }  /* Azul cielo */
+    .t-temp { color: #f87171; }    /* Rojo suave */
+    .t-hum { color: #4ade80; }     /* Verde claro */
+
+    .ticker-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px 10px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .ticker-link:hover {
+      background: var(--ier-orange);
+    }
+
+    /* =========================================================
+       2. BARRA DE NAVEGACIÓN (HEADER)
+       ========================================================= */
+    header {
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 20px;
-      padding-bottom: 18px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 16px;
-      min-width: 0;
-      flex: 1 1 420px;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    .brand-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .logos {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .logos img {
-      height: 58px;
+    .brand img {
+      height: 60px;
       width: auto;
       object-fit: contain;
       border-radius: 8px;
+      flex-shrink: 0;
     }
 
-    h1 {
-      font-size: 1.45rem;
-      color: #0f172a;
-      font-weight: 700;
-      overflow-wrap: break-word;
-    }
-
-    .meta {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
-      font-weight: 500;
-      overflow-wrap: break-word;
-    }
-
-    .actions {
+    .brand-title {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
     }
 
-    /* Franja inferior dentro de la tarjeta superior */
-    .header-banner {
-      margin: 0 -24px;
-      padding: 10px 24px;
-      background: #f0fdfa;
-      border-top: 1px solid #ccfbf1;
-      color: var(--primary);
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+    .brand-title strong {
+      font-size: 1.05rem;
+      line-height: 1.2;
+      color: var(--ier-blue-dark);
+      font-weight: 800;
     }
 
-    button, a.btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid #cbd5e1;
-      padding: 9px 16px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    button:hover, a.btn:hover {
-      background: #f8fafc;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    a.btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    a.btn-primary:hover {
-      background: #115e59;
-      color: #ffffff;
-    }
-
-    /* Cuadrícula de tarjetas */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      border-radius: 14px;
-      padding: 18px 20px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
-      transition: transform 0.15s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-    }
-
-    .label {
-      font-size: 0.85rem;
+    .brand-title span {
+      font-size: 0.8rem;
+      color: var(--ier-green);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      opacity: 0.8;
-      margin-bottom: 8px;
     }
 
-    .value {
+    nav ul {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    nav a, nav button.nav-btn {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 6px 0;
+    }
+
+    nav a:hover, nav button.nav-btn:hover {
+      color: var(--ier-orange);
+    }
+
+    .nav-cta {
+      background-color: var(--ier-green) !important;
+      color: #ffffff !important;
+      padding: 9px 16px !important;
+      border-radius: 8px;
+      transition: background-color 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background-color: #166534 !important;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       3. HERO BANNER CON CARRUSEL DE LABORATORIOS
+       ========================================================= */
+    .hero {
+      position: relative;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      color: #ffffff;
+      overflow: hidden;
+      background-color: var(--ier-blue-dark);
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    /* Capa oscura degradada con identidad IER */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 58, 138, 0.72) 55%, rgba(21, 128, 61, 0.45) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      color: #fdba74;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 780px;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      max-width: 650px;
+      color: #e2e8f0;
+      margin-bottom: 28px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      background-color: var(--ier-orange);
+      color: #ffffff;
+      padding: 13px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background-color: #c2410c;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 13px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.2s;
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .slide-caption {
+      position: absolute;
+      bottom: 18px;
+      right: 24px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================================================
+       4. FRANJA DE 5 ACCESOS RÁPIDOS (ESTILO UPCH ADAPTADO)
+       ========================================================= */
+    .quick-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background-color: var(--ier-blue-dark);
+    }
+
+    .strip-card {
+      position: relative;
+      height: 145px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s ease;
+    }
+
+    .strip-card:last-child {
+      border-right: none;
+    }
+
+    .strip-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.35;
+      transition: transform 0.4s ease, opacity 0.3s ease;
+    }
+
+    .strip-card:hover::before {
+      transform: scale(1.08);
+      opacity: 0.5;
+    }
+
+    /* Colores de acento por tarjeta */
+    .sc-1 { background-color: #1e3a8a; }
+    .sc-1::before { background-image: url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80'); }
+
+    .sc-2 { background-color: #15803d; }
+    .sc-2::before { background-image: url('https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=600&q=80'); }
+
+    .sc-3 { background-color: #c2410c; }
+    .sc-3::before { background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80'); }
+
+    .sc-4 { background-color: #0f766e; }
+    .sc-4::before { background-image: url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80'); }
+
+    .sc-5 { background-color: #1d4ed8; }
+    .sc-5::before { background-image: url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=600&q=80'); }
+
+    .strip-card span, .strip-card small {
+      position: relative;
+      z-index: 1;
+    }
+
+    .strip-card span {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .strip-card small {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
+
+    /* =========================================================
+       CONTENEDOR GENERAL DE SECCIONES
+       ========================================================= */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 20px;
+    }
+
+    .section-header {
+      margin-bottom: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .section-tag {
+      color: var(--ier-orange);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--ier-blue-dark);
+      line-height: 1.2;
+    }
+
+    .title-underline {
+      width: 64px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ier-orange), var(--ier-green));
+      border-radius: 2px;
+      margin-top: 10px;
+    }
+
+    /* =========================================================
+       5. SECCIÓN ESTELAR: MONITOR METEOROLÓGICO + GRÁFICAS
+       ========================================================= */
+    .weather-section-bg {
+      background-color: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .weather-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .last-update-badge {
+      background: var(--ier-blue-light);
+      color: var(--ier-blue);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-refresh {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh:hover {
+      border-color: var(--ier-orange);
+      color: var(--ier-orange);
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .w-card {
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: transform 0.2s;
+    }
+
+    .w-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .w-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .w-value {
       font-size: 1.65rem;
       font-weight: 800;
     }
 
-    /* Colores por variable */
+    /* Colores originales mantenidos y armonizados */
     .c-amarillo { background: #fef3c7; color: #78350f; border-color: #fde68a; }
     .c-azul-claro { background: #e0f2fe; color: #0c4a6e; border-color: #bae6fd; }
     .c-rojo { background: #fee2e2; color: #7f1d1d; border-color: #fecaca; }
@@ -216,157 +554,987 @@
     .c-gris { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
     .c-morado { background: #f3e8ff; color: #581c87; border-color: #e9d5ff; }
 
-    .info-box {
-      margin-top: 24px;
-      background: var(--surface);
+    /* Panel de Gráfica Histórica */
+    .chart-panel {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
+      border-radius: 16px;
+      padding: 24px;
     }
 
-    .info-box strong { color: var(--text); }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
 
-    /* Firma visible y limpia al final */
-    footer {
-      max-width: 1040px;
+    .chart-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .chart-tab.active {
+      background: var(--ier-blue);
+      color: #ffffff;
+      border-color: var(--ier-blue);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 290px;
       width: 100%;
-      margin: 28px auto 0;
-      padding-top: 14px;
+    }
+
+    .weather-footer-note {
+      margin-top: 20px;
+      padding: 14px 18px;
+      background: var(--ier-green-light);
+      border-left: 4px solid var(--ier-green);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #14532d;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* =========================================================
+       6. EQUIPAMIENTO Y VIVENCIAS (PARA ASPIRANTES)
+       ========================================================= */
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .equip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .equip-card-top {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .equip-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .badge-lab { background: var(--ier-orange-light); color: var(--ier-orange); }
+    .badge-sim { background: var(--ier-blue-light); color: var(--ier-blue); }
+
+    .equip-body {
+      padding: 20px 22px;
+      flex: 1;
+    }
+
+    .equip-body h3 {
+      font-size: 1.15rem;
+      color: var(--ier-blue-dark);
+      margin-bottom: 10px;
+    }
+
+    .equip-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .equip-list li {
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.93rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .equip-list li::before {
+      content: "▸";
+      color: var(--ier-green);
+      font-weight: bold;
+    }
+
+    /* Banner de Viajes Académicos (La Ventosa, Oaxaca) */
+    .trip-banner {
+      margin-top: 48px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--ier-blue-dark) 0%, var(--ier-blue) 100%);
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      box-shadow: var(--shadow);
+    }
+
+    .trip-content {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .trip-content h3 {
+      font-size: 1.65rem;
+      margin: 8px 0 14px;
+      line-height: 1.25;
+    }
+
+    .trip-content p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    .trip-image {
+      background-image: url('https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=900&q=80');
+      background-size: cover;
+      background-position: center;
+      min-height: 260px;
+    }
+
+    /* =========================================================
+       7. MÉTRICAS DE IMPACTO (CUADROS OSCUROS ESTILO UPCH)
+       ========================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .stat-box {
+      background-color: var(--ier-blue-dark);
+      color: #ffffff;
+      padding: 32px 24px;
+      border-radius: 12px;
+      text-align: center;
+      border-bottom: 4px solid var(--ier-orange);
+    }
+
+    .stat-box:nth-child(2) { border-bottom-color: var(--ier-green); }
+    .stat-box:nth-child(3) { border-bottom-color: #38bdf8; }
+    .stat-box:nth-child(4) { border-bottom-color: var(--ier-orange); }
+
+    .stat-number {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .stat-label {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       8. ENLACES DE INTERÉS Y CONTACTO (ESTILO COLUMNA UPCH)
+       ========================================================= */
+    .resources-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .links-dark-box {
+      background-color: var(--ier-blue-dark);
+      color: #ffffff;
+      padding: 32px;
+      border-radius: 14px;
+    }
+
+    .links-dark-box h3 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .links-dark-box .pink-line {
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--ier-orange), var(--ier-green));
+      margin-bottom: 22px;
+    }
+
+    .dark-links-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dark-links-list a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: color 0.2s;
+    }
+
+    .dark-links-list a:hover {
+      color: #fb923c;
+    }
+
+    .dark-links-list span.check {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    .contact-card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .contact-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .c-method {
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .c-method strong {
+      display: block;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--ier-blue);
+      margin-bottom: 4px;
+    }
+
+    .c-method a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      word-break: break-all;
+    }
+
+    .c-method a:hover {
+      color: var(--ier-orange);
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
       border-top: 1px solid var(--border);
+    }
+
+    .social-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sb-fb { background-color: #1877f2; }
+    .sb-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .sb-upch { background-color: #8a1538; }
+
+    /* =========================================================
+       9. FOOTER INSTITUCIONAL OSCURO
+       ========================================================= */
+    footer {
+      background-color: #111827;
+      color: #cbd5e1;
+      padding-top: 52px;
+      margin-top: 40px;
+    }
+
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 32px;
+    }
+
+    .footer-col h4 {
+      color: #ffffff;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ier-orange);
+      display: inline-block;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .footer-brand img {
+      height: 58px;
+      width: auto;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .footer-col p, .footer-col li {
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      list-style: none;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+
+    .footer-col a:hover {
+      color: #fb923c;
+    }
+
+    .footer-bottom {
+      background-color: #090d16;
+      padding: 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.86rem;
+    }
+
+    .footer-bottom-inner {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
+    }
+
+    /* =========================================================
+       VENTANAS MODALES (PARA INFO EXTENSA SIN SATURAR LA PORTADA)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      max-width: 760px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 28px 32px;
       position: relative;
-      z-index: 1;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
-    footer .autor {
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-box h2 {
+      color: var(--ier-blue-dark);
+      margin-bottom: 12px;
+      padding-right: 36px;
+    }
+
+    .prof-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      background: var(--bg);
+    }
+
+    .prof-card strong {
+      color: var(--ier-blue);
+      font-size: 1.02rem;
+      display: block;
+    }
+
+    .prof-card span {
+      font-size: 0.85rem;
+      color: var(--ier-green);
       font-weight: 700;
-      color: #334155;
     }
 
-    /* Ajustes específicos para teléfonos / pantallas pequeñas */
-    @media (max-width: 640px) {
-      body {
-        padding: 14px 12px;
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 960px) {
+      .quick-strip {
+        grid-template-columns: repeat(2, 1fr);
       }
-
-      header {
-        padding: 16px 16px 0;
-        border-radius: 14px;
+      .strip-card:last-child {
+        grid-column: span 2;
       }
-
-      .header-top {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
-        padding-bottom: 16px;
-      }
-
-      .brand {
-        flex-direction: column;
-        align-items: flex-start;
-        flex: none;
-        gap: 12px;
-      }
-
-      .logos img {
-        height: 48px;
-      }
-
-      h1 {
-        font-size: 1.2rem;
-        line-height: 1.25;
-      }
-
-      .meta {
-        font-size: 0.86rem;
-      }
-
-      .actions {
-        width: 100%;
-      }
-
-      .actions button,
-      .actions a.btn {
-        flex: 1 1 auto;
-      }
-
-      .header-banner {
-        margin: 0 -16px;
-        padding: 10px 16px;
-        font-size: 0.92rem;
-      }
-
-      .grid {
+      .trip-banner, .resources-layout {
         grid-template-columns: 1fr;
-        gap: 12px;
       }
+    }
 
-      .watermark-bg {
-        grid-template-columns: repeat(2, minmax(160px, 1fr));
-        gap: 44px 24px;
+    @media (max-width: 768px) {
+      nav ul {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        padding: 20px;
+        border-bottom: 2px solid var(--ier-orange);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      }
+      nav ul.show {
+        display: flex;
+      }
+      .mobile-menu-btn {
+        display: block;
+      }
+      .hero {
+        height: auto;
+        padding: 64px 0;
       }
     }
   </style>
 </head>
 <body>
-  <div class="watermark-bg" aria-hidden="true">
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span>Universidad Popular de la Chontalpa</span>
+
+  <!-- 1. CINTILLO SUPERIOR EN VIVO (SIN TARJETAS) -->
+  <div class="live-ticker">
+    <div class="ticker-container">
+      <div class="ticker-status">
+        <span class="pulse-dot"></span>
+        <span>ESTACIÓN METEOROLÓGICA EN VIVO:</span>
+      </div>
+      <div class="ticker-values" id="ticker-values">
+        <span class="ticker-item t-solar">Irradiancia: <strong id="tk-irr">-- W/m²</strong></span>
+        <span class="ticker-item t-viento">Viento: <strong id="tk-viento">-- m/s</strong></span>
+        <span class="ticker-item t-temp">Temp. Ext: <strong id="tk-temp">-- °C</strong></span>
+        <span class="ticker-item t-hum">Humedad: <strong id="tk-hum">-- %</strong></span>
+        <a href="#estacion-meteorologica" class="ticker-link">Ver monitor completo ↓</a>
+      </div>
+    </div>
   </div>
 
-  <div class="container">
-    <header>
-      <div class="header-top">
-        <div class="brand">
-          <div class="logos">
-            <img src="logo-carrera.png" alt="Logo Ingeniería en Energías Renovables" onerror="this.style.display='none'" />
-            <img src="logo-institucion.png" alt="Logo UPCH" onerror="this.style.display='none'" />
-          </div>
-          <div class="brand-text">
-            <h1>Monitor Meteorológico de la UPCH en Tiempo Real</h1>
-            <div class="meta" id="ultima-lectura">Esperando datos...</div>
-          </div>
+  <!-- 2. BARRA DE NAVEGACIÓN PRINCIPAL -->
+  <header>
+    <div class="nav-container">
+      <a href="#inicio" class="brand">
+        <!-- Carga logo-carrera.png o respaldo logo-carrera.jpg automáticamente -->
+        <img src="logo-carrera.png" alt="Logo Ingeniería en Energías Renovables" onerror="if(this.src.endsWith('.png')){this.src='logo-carrera.jpg';}else{this.style.display='none';}" />
+        <div class="brand-title">
+          <strong>Laboratorio de Diseño y Simulación de Tecnologías Renovables</strong>
+          <span>Ingeniería en Energías Renovables • UPCH</span>
+        </div>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">☰</button>
+
+      <nav>
+        <ul id="nav-menu">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><button class="nav-btn" onclick="openModal('modal-nosotros')">Nosotros</button></li>
+          <li><a href="#equipamiento">Equipamiento</a></li>
+          <li><a href="#estacion-meteorologica">Estación Meteorológica</a></li>
+          <li><a href="#contacto" class="nav-cta">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 3. PORTADA PRINCIPAL (HERO BANNER CON TRANSICIÓN DE LABORATORIOS) -->
+  <section class="hero" id="inicio">
+    <!-- Imagen 1: Laboratorio de Eólica y Fotovoltaica (Reemplazar URL por foto real) -->
+    <div class="hero-slide active" data-caption="Laboratorio de Energía Eólica y Fotovoltaica" style="background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80');"></div>
+    <!-- Imagen 2: Laboratorio Multidisciplinario (Reemplazar URL por foto real) -->
+    <div class="hero-slide" data-caption="Laboratorio Multidisciplinario de Simulación y Materiales" style="background-image: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80');"></div>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <span class="hero-badge">¡Innovación y Sustentabilidad en la Chontalpa!</span>
+      <h1>Transformando el futuro energético desde la ciencia y la ingeniería</h1>
+      <p>
+        Un espacio especializado para el diseño, simulación, caracterización de materiales y evaluación de recursos renovables. Conoce nuestra infraestructura y forma parte de la próxima generación de ingenieros en energías limpias.
+      </p>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="openModal('modal-nosotros')">Conoce la Carrera y Misión</button>
+        <a href="#experiencias" class="btn-outline">Explorar Proyectos y Viajes</a>
+      </div>
+    </div>
+
+    <div class="slide-caption" id="slide-caption">Laboratorio de Energía Eólica y Fotovoltaica</div>
+  </section>
+
+  <!-- 4. FRANJA DE 5 ACCESOS RÁPIDOS -->
+  <section class="quick-strip" aria-label="Accesos rápidos">
+    <div class="strip-card sc-1" onclick="openModal('modal-profesores')">
+      <span>Profesores</span>
+      <small>Cuerpo académico e investigadores</small>
+    </div>
+    <div class="strip-card sc-2" onclick="openModal('modal-instalaciones')">
+      <span>Instalaciones</span>
+      <small>Nuestros laboratorios especializados</small>
+    </div>
+    <div class="strip-card sc-3" onclick="location.href='#equipamiento'">
+      <span>Equipamiento</span>
+      <small>Tecnología de prueba y simulación</small>
+    </div>
+    <div class="strip-card sc-4" onclick="openModal('modal-investigacion')">
+      <span>Investigación y Tesis</span>
+      <small>Licenciatura y Posgrado</small>
+    </div>
+    <div class="strip-card sc-5" onclick="location.href='#experiencias'">
+      <span>Proyectos y Viajes</span>
+      <small>Prácticas de campo y prototipos</small>
+    </div>
+  </section>
+
+  <!-- 5. SECCIÓN ESTELAR: MONITOR METEOROLÓGICO EN TIEMPO REAL + GRÁFICAS -->
+  <section class="weather-section-bg" id="estacion-meteorologica">
+    <div class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Monitoreo Climático Continuo</span>
+          <h2 class="section-title">Estación Meteorológica en Tiempo Real</h2>
+          <div class="title-underline"></div>
         </div>
 
-        <div class="actions">
-          <button id="btn-actualizar">Actualizar ahora</button>
-          <a class="btn btn-primary" href="mailto:estacion.upch.ier@gmail.com?subject=Informacion%20y%20datos%20-%20Monitor%20Meteorologico%20UPCH&body=Hola%2C%20me%20gustaria%20solicitar%20informacion%20o%20datos%20de%20la%20estacion%20meteorologica.">
-            Correo de contacto
-          </a>
+        <div class="weather-controls">
+          <div class="last-update-badge" id="ultima-lectura">Conectando con estación...</div>
+          <button class="btn-refresh" id="btn-actualizar">↻ Actualizar ahora</button>
         </div>
       </div>
 
-      <div class="header-banner">Ingeniería en Energías Renovables</div>
-    </header>
+      <!-- Cuadrícula de 10 variables en tiempo real -->
+      <div class="weather-grid" id="tarjetas-clima"></div>
 
-    <main class="grid" id="tarjetas"></main>
+      <!-- Panel de Gráficas Históricas -->
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <h3 style="font-size: 1.15rem; color: var(--ier-blue-dark);">Comportamiento Histórico Reciente</h3>
+            <p style="font-size: 0.85rem; color: var(--muted);">Visualización de tendencia diaria registrada en el laboratorio</p>
+          </div>
+          <div class="chart-tabs">
+            <button class="chart-tab active" onclick="cambiarGrafica('irradiancia', this)">Irradiancia (W/m²)</button>
+            <button class="chart-tab" onclick="cambiarGrafica('temperatura', this)">Temperatura (°C)</button>
+            <button class="chart-tab" onclick="cambiarGrafica('viento', this)">Vel. Viento (m/s)</button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="historicoChart"></canvas>
+        </div>
+      </div>
 
-    <section class="info-box">
-      <strong>Contacto e información:</strong> Para solicitar información adicional o registros de la estación meteorológica, comunícate directamente a través del botón <strong>Correo de contacto</strong>.
-    </section>
-  </div>
+      <div class="weather-footer-note">
+        <span>
+          <strong>¿Necesitas la base de datos histórica completa para tu tesis o proyecto?</strong> Envía una petición formal a nuestro correo de datos meteorológicos.
+        </span>
+        <a href="mailto:estacion.upch.ier@gmail.com?subject=Solicitud%20de%20Historicos%20Meteorologicos%20-%20IER" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+          Solicitar Históricos por Correo
+        </a>
+      </div>
+    </div>
+  </section>
 
+  <!-- 6. EQUIPAMIENTO Y EXPERIENCIAS DE CAMPO -->
+  <section class="section" id="equipamiento">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">Infraestructura Tecnológica</span>
+        <h2 class="section-title">Equipamiento de Laboratorio y Simulación</h2>
+        <div class="title-underline"></div>
+      </div>
+    </div>
+
+    <div class="equip-grid">
+      <!-- Tarjeta 1: Equipo de Laboratorio y Caracterización -->
+      <div class="equip-card">
+        <div class="equip-card-top">
+          <span class="equip-badge badge-lab">Laboratorio Experimental</span>
+        </div>
+        <div class="equip-body">
+          <h3>Síntesis, Materiales y Pruebas Físicas</h3>
+          <p style="font-size: 0.9rem; color: var(--muted);">
+            Instrumentación especializada para el desarrollo de celdas, recubrimientos y análisis térmico/químico.
+          </p>
+          <ul class="equip-list">
+            <li><strong>Hornos Tubulares:</strong> Tratamiento térmico controlado de materiales.</li>
+            <li><strong>Equipo de Spin Coating:</strong> Deposición de películas delgadas uniformes.</li>
+            <li><strong>Reactores Químicos / Térmicos:</strong> Síntesis y procesos bioenergéticos.</li>
+            <li><strong>Medidor Fotovoltaico:</strong> Caracterización de curvas I-V y eficiencia solar.</li>
+            <li><em>[Espacio para agregar más equipos próximamente]</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Equipo de Práctica y Simulación -->
+      <div class="equip-card">
+        <div class="equip-card-top">
+          <span class="equip-badge badge-sim">Simulación y Aerodinámica</span>
+        </div>
+        <div class="equip-body">
+          <h3>Modelado Energético y Bancos de Prueba</h3>
+          <p style="font-size: 0.9rem; color: var(--muted);">
+            Herramientas para evaluar el desempeño aerodinámico, eléctrico y climático de tecnologías renovables.
+          </p>
+          <ul class="equip-list">
+            <li><strong>Túnel de Viento:</strong> Pruebas aerodinámicas de perfiles y micro-aerogeneradores.</li>
+            <li><strong>Estación Meteorológica Automatizada:</strong> Adquisición de datos ambientales 24/7.</li>
+            <li><strong>Bancos de Simulación Solar y Eólica:</strong> Emulación de generación distribuida.</li>
+            <li><strong>Estaciones de Cómputo:</strong> Software especializado para diseño y simulación.</li>
+            <li><em>[Espacio para agregar más equipos próximamente]</em></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloque Destacado: Viajes Académicos y Proyectos (Para Aspirantes) -->
+    <div class="trip-banner" id="experiencias">
+      <div class="trip-content">
+        <span class="section-tag" style="color: #fdba74;">Vive la Ingeniería en Energías Renovables</span>
+        <h3>Vinculación Nacional y Viajes de Estudio: Coloquio en La Ventosa, Oaxaca</h3>
+        <p>
+          Nuestros estudiantes llevan lo aprendido en el laboratorio al campo real. Participamos activamente en congresos nacionales y visitas técnicas a los parques eólicos más importantes de México, como <strong>La Ventosa, Oaxaca</strong>, donde conocen de cerca aerogeneradores de gran escala y presentan sus avances de investigación.
+        </p>
+        <div>
+          <button class="btn-primary" onclick="openModal('modal-investigacion')">Ver Proyectos y Líneas de Tesis</button>
+        </div>
+      </div>
+      <div class="trip-image" role="img" aria-label="Aerogeneradores en parque eólico"></div>
+    </div>
+
+    <!-- Indicadores Numéricos -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-number">10</div>
+        <div class="stat-label">Variables Climáticas Monitoreadas 24/7</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">2</div>
+        <div class="stat-label">Laboratorios Especializados (Multidisciplinario y Eólica/FV)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">+15</div>
+        <div class="stat-label">Proyectos de Investigación y Tesis (Lic. y Maestría)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Enfoque Práctico en Transición Energética</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ENLACES DE INTERÉS Y CONTACTO -->
+  <section class="section" id="contacto" style="padding-top: 10px;">
+    <div class="resources-layout">
+      <!-- Columna Oscura: Enlaces y Descargas -->
+      <div class="links-dark-box">
+        <h3>Enlaces de Interés y Recursos</h3>
+        <div class="pink-line"></div>
+        <ul class="dark-links-list">
+          <li>
+            <a href="#" onclick="alert('Aquí enlazarás el PDF del Reglamento Interno del Laboratorio'); return false;">
+              <span class="check">✓</span>
+              <span>Reglamento Interno del Laboratorio de Diseño y Simulación</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="alert('Aquí enlazarás el Formato de Solicitud de Equipo'); return false;">
+              <span class="check">✓</span>
+              <span>Formato de Solicitud de Uso de Equipos y Prácticas</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:estacion.upch.ier@gmail.com?subject=Solicitud%20de%20Historicos%20Meteorologicos">
+              <span class="check">✓</span>
+              <span>Petición de Datos Históricos de la Estación Meteorológica</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.upch.mx" target="_blank" rel="noopener">
+              <span class="check">✓</span>
+              <span>Portal Oficial de la Universidad Popular de la Chontalpa (UPCH)</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="openModal('modal-investigacion'); return false;">
+              <span class="check">✓</span>
+              <span>Maestría en Medio Ambiente y Desarrollo Sustentable</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Columna Derecha: Contacto y Comunidad -->
+      <div class="contact-card-box">
+        <div>
+          <span class="section-tag">Comunícate con Nosotros</span>
+          <h3 style="font-size: 1.55rem; color: var(--ier-blue-dark); margin-bottom: 8px;">Contacto Académico y Técnico</h3>
+          <p style="color: var(--muted); font-size: 0.95rem;">
+            ¿Eres aspirante y quieres conocer más sobre la carrera de Ingeniería en Energías Renovables, o necesitas información técnica de nuestros laboratorios? Escríbenos.
+          </p>
+
+          <div class="contact-methods">
+            <div class="c-method">
+              <strong>Datos Estación Meteorológica</strong>
+              <a href="mailto:estacion.upch.ier@gmail.com">estacion.upch.ier@gmail.com</a>
+            </div>
+            <div class="c-method">
+              <strong>Información de la Carrera (IER)</strong>
+              <a href="mailto:contacto@upch.mx">energias.renovables@upch.mx</a>
+              <small style="display:block; color:var(--muted); font-size:0.75rem;">*(Actualizar con correo oficial de la carrera)*</small>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 10px;">Síguenos en nuestras redes oficiales:</p>
+          <div class="social-row">
+            <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn sb-fb">Facebook IER</a>
+            <a href="https://www.instagram.com" target="_blank" rel="noopener" class="social-btn sb-ig">Instagram IER</a>
+            <a href="https://www.upch.mx" target="_blank" rel="noopener" class="social-btn sb-upch">Sitio Oficial UPCH</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PIE DE PÁGINA INSTITUCIONAL -->
   <footer>
-    <span>Universidad Popular de la Chontalpa</span>
-    <span class="autor">Elaborado Estudiante en IER. Christian Yahir</span>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <img src="logo-carrera.png" alt="Logo IER UPCH" onerror="if(this.src.endsWith('.png')){this.src='logo-carrera.jpg';}else{this.style.display='none';}" />
+          <h4 style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Laboratorio IER - UPCH</h4>
+        </div>
+        <p><strong>Laboratorio de Diseño y Simulación de Tecnologías Renovables</strong></p>
+        <p>Formando profesionales capaces de diseñar, simular e implementar soluciones energéticas sustentables para la región y el país.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Ubicación</h4>
+        <p>Carr. Cárdenas - Huimanguillo Km. 2.5, R/A Paso y Playa, C.P. 86500.</p>
+        <p>H. Cárdenas, Tabasco, México.</p>
+        <p>Tel. Institucional: (937) 372-40-59</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navegación Rápida</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#equipamiento">Equipamiento de Laboratorio</a></li>
+          <li><a href="#estacion-meteorologica">Monitor Meteorológico en Vivo</a></li>
+          <li><a href="#experiencias">Proyectos y Viajes de Estudio</a></li>
+          <li><a href="#contacto">Contacto y Descargas</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <span>© 2026 Universidad Popular de la Chontalpa • Ingeniería en Energías Renovables.</span>
+        <span style="font-weight: 700; color: #f8fafc;">Elaborado por Ing. Christian Yahir</span>
+      </div>
+    </div>
   </footer>
 
+  <!-- =========================================================
+       VENTANAS MODALES (CONTENIDO DETALLADO POR SECCIÓN)
+       ========================================================= -->
+
+  <!-- Modal: Nosotros (Misión, Visión, Carrera) -->
+  <div class="modal-backdrop" id="modal-nosotros" onclick="closeModalOnBg(event, 'modal-nosotros')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('modal-nosotros')">✕</button>
+      <span class="section-tag">Acerca de Nosotros</span>
+      <h2>Ingeniería en Energías Renovables & Laboratorio</h2>
+      <p style="margin-bottom: 14px;">
+        El <strong>Laboratorio de Diseño y Simulación de Tecnologías Renovables</strong> pertenece a la carrera de Ingeniería en Energías Renovables de la Universidad Popular de la Chontalpa (UPCH). Nuestro objetivo es impulsar la investigación aplicada y ofrecer a los estudiantes una formación práctica de alto nivel.
+      </p>
+      <div class="prof-card">
+        <strong>Misión</strong>
+        <p style="font-size: 0.92rem; margin-top: 4px;">
+          Formar ingenieros e investigadores competentes en el aprovechamiento, diseño y simulación de fuentes renovables de energía, contribuyendo al desarrollo sustentable de Tabasco y México.
+        </p>
+      </div>
+      <div class="prof-card">
+        <strong>Visión</strong>
+        <p style="font-size: 0.92rem; margin-top: 4px;">
+          Consolidarnos como un laboratorio referente en el sureste mexicano en caracterización de recursos energéticos, materiales avanzados y tecnologías limpias.
+        </p>
+      </div>
+      <div class="prof-card">
+        <strong>Líneas de Investigación</strong>
+        <p style="font-size: 0.92rem; margin-top: 4px;">
+          • Energía Solar Fotovoltaica y Térmica<br>
+          • Energía Eólica y Aerodinámica<br>
+          • Ciencia de Materiales para Aplicaciones Energéticas<br>
+          • Evaluación de Recursos Climáticos y Eficiencia Energética
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Profesores -->
+  <div class="modal-backdrop" id="modal-profesores" onclick="closeModalOnBg(event, 'modal-profesores')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('modal-profesores')">✕</button>
+      <span class="section-tag">Cuerpo Académico</span>
+      <h2>Profesores e Investigadores del Laboratorio</h2>
+      <p style="margin-bottom: 16px; color: var(--muted);">
+        Conoce a los docentes e investigadores que lideran los proyectos y prácticas en nuestros laboratorios:
+      </p>
+
+      <div class="prof-card">
+        <strong>Dr. Omar [Apellidos por completar]</strong>
+        <span>Doctor en Energía Fotovoltaica • Investigador Líder</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en sistemas fotovoltaicos, caracterización solar y desarrollo de proyectos en energías renovables.</p>
+      </div>
+
+      <div class="prof-card">
+        <strong>Dr. Giovanni [Apellidos por completar]</strong>
+        <span>Doctor en Energía Eólica</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en aerodinámica, evaluación del recurso eólico y pruebas en túnel de viento.</p>
+      </div>
+
+      <div class="prof-card">
+        <strong>Mtro. Noé [Apellidos por completar]</strong>
+        <span>Maestro en Ciencia de los Materiales</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en síntesis de materiales, recubrimientos mediante spin coating y tratamientos térmicos.</p>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--muted); margin-top: 12px;">
+        <em>* Espacio preparado para agregar al resto de la plantilla docente y sus líneas de investigación.</em>
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal: Instalaciones -->
+  <div class="modal-backdrop" id="modal-instalaciones" onclick="closeModalOnBg(event, 'modal-instalaciones')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('modal-instalaciones')">✕</button>
+      <span class="section-tag">Espacios Físicos</span>
+      <h2>Nuestras Instalaciones</h2>
+      <div class="prof-card">
+        <strong>1. Laboratorio de Energía Eólica y Fotovoltaica</strong>
+        <p style="font-size: 0.9rem; margin-top: 4px;">
+          Dedicado a pruebas de conversión energética, bancos de paneles solares, aerogeneradores de baja potencia, túnel de viento y enlace con la estación meteorológica.
+        </p>
+      </div>
+      <div class="prof-card">
+        <strong>2. Laboratorio Multidisciplinario</strong>
+        <p style="font-size: 0.9rem; margin-top: 4px;">
+          Espacio principal de trabajo experimental donde se realizan prácticas de ciencia de materiales, síntesis química, hornos tubulares, spin coating y simulación computacional.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Investigación y Tesis -->
+  <div class="modal-backdrop" id="modal-investigacion" onclick="closeModalOnBg(event, 'modal-investigacion')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('modal-investigacion')">✕</button>
+      <span class="section-tag">Producción Científica</span>
+      <h2>Investigación, Tesis y Posgrado</h2>
+      <p style="margin-bottom: 14px;">
+        En nuestros laboratorios se desarrollan tesis de licenciatura en <strong>Ingeniería en Energías Renovables</strong>, así como proyectos de posgrado vinculados a la <strong>Maestría en Medio Ambiente y Desarrollo Sustentable</strong>.
+      </p>
+      <div class="prof-card">
+        <strong>Áreas de Desarrollo de Tesis Activas</strong>
+        <p style="font-size: 0.9rem; margin-top: 6px;">
+          • Modelado y pronóstico de irradiancia solar en la región de la Chontalpa.<br>
+          • Síntesis de películas delgadas para celdas solares de nueva generación.<br>
+          • Diseño y simulación aerodinámica de álabes en túnel de viento.<br>
+          • Sistemas híbridos sustentables para comunidades rurales.
+        </p>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        <em>* Aquí podrás listar los títulos específicos de tesis concluidas y en proceso cuando tu asesor te comparta el listado.</em>
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: API EN VIVO + CARRUSEL + GRÁFICAS + MODALES
+       ========================================================= -->
   <script>
+    // 1. CONFIGURACIÓN DE LA API DE GOOGLE APPS SCRIPT (TU ESTACIÓN REAL)
     const API_URL = "https://script.google.com/macros/s/AKfycbxGL-0Q2iV2CS-KMV0c-zDK-Enz0T5A2GcjiAvg67aI81C_XVZFG1TtC5UyWZzTsDLl/exec";
     const INTERVALO_MS = 120000;
 
@@ -389,8 +1557,9 @@
       return partes.length >= 2 ? `${partes[0]}:${partes[1]}` : horaStr;
     }
 
-    function renderizarTarjetas(latest) {
-      const cont = document.getElementById("tarjetas");
+    function renderizarDatosClima(latest) {
+      // Actualizar tarjetas grandes
+      const cont = document.getElementById("tarjetas-clima");
       cont.innerHTML = "";
 
       CAMPOS.forEach(campo => {
@@ -400,18 +1569,23 @@
           : `${raw}${campo.unit ? " " + campo.unit : ""}`;
 
         const card = document.createElement("div");
-        card.className = `card ${campo.color}`;
+        card.className = `w-card ${campo.color}`;
         card.innerHTML = `
-          <div class="label">${campo.label}</div>
-          <div class="value">${displayVal}</div>
+          <div class="w-label">${campo.label}</div>
+          <div class="w-value">${displayVal}</div>
         `;
         cont.appendChild(card);
       });
 
+      // Actualizar cintillo superior (sin tarjetas)
+      document.getElementById("tk-irr").textContent = latest.irradiancia_wm2 ? `${latest.irradiancia_wm2} W/m²` : "-- W/m²";
+      document.getElementById("tk-viento").textContent = latest.vel_viento_ms ? `${latest.vel_viento_ms} m/s` : "-- m/s";
+      document.getElementById("tk-temp").textContent = latest.temp_out_c ? `${latest.temp_out_c} °C` : "-- °C";
+      document.getElementById("tk-hum").textContent = latest.hum_out_pct ? `${latest.hum_out_pct} %` : "-- %";
+
       const fecha = latest.fecha_local || "";
       const hora = formatearHora(latest.hora_local);
-      document.getElementById("ultima-lectura").textContent =
-        `Último registro: ${fecha} a las ${hora} hrs`;
+      document.getElementById("ultima-lectura").textContent = `Último registro: ${fecha} • ${hora} hrs`;
     }
 
     async function cargarUltimoDato() {
@@ -420,21 +1594,111 @@
         const data = await resp.json();
 
         if (data.status === "ok" && data.latest) {
-          renderizarTarjetas(data.latest);
+          renderizarDatosClima(data.latest);
+          // Si tu API en el futuro devuelve un arreglo `history`, aquí se puede alimentar la gráfica automáticamente
         } else {
-          document.getElementById("ultima-lectura").textContent =
-            data.message || "No se encontraron datos recientes.";
+          document.getElementById("ultima-lectura").textContent = data.message || "Sin datos recientes.";
         }
       } catch (err) {
-        document.getElementById("ultima-lectura").textContent =
-          "Error al consultar los datos.";
+        document.getElementById("ultima-lectura").textContent = "Error de conexión con la estación.";
       }
     }
 
     document.getElementById("btn-actualizar").addEventListener("click", cargarUltimoDato);
-
     cargarUltimoDato();
     setInterval(cargarUltimoDato, INTERVALO_MS);
+
+    // 2. GRÁFICA HISTÓRICA CON CHART.JS (LISTA PARA CONECTAR CON HISTORIAL)
+    const ctx = document.getElementById('historicoChart').getContext('2d');
+    const datasetsEjemplo = {
+      irradiancia: {
+        label: 'Irradiancia Solar (W/m²)',
+        data: [0, 120, 450, 780, 910, 840, 520, 180, 10],
+        borderColor: '#ea580c',
+        backgroundColor: 'rgba(234, 88, 12, 0.15)'
+      },
+      temperatura: {
+        label: 'Temperatura Exterior (°C)',
+        data: [23, 24.5, 27, 30.2, 32.5, 33.1, 31, 28, 25.5],
+        borderColor: '#dc2626',
+        backgroundColor: 'rgba(220, 38, 38, 0.12)'
+      },
+      viento: {
+        label: 'Velocidad de Viento (m/s)',
+        data: [1.1, 1.4, 2.1, 2.8, 3.4, 3.9, 3.2, 2.0, 1.5],
+        borderColor: '#0284c7',
+        backgroundColor: 'rgba(2, 132, 199, 0.15)'
+      }
+    };
+
+    let miGrafica = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '17:00', '18:00', '19:00'],
+        datasets: [{
+          label: datasetsEjemplo.irradiancia.label,
+          data: datasetsEjemplo.irradiancia.data,
+          borderColor: datasetsEjemplo.irradiancia.borderColor,
+          backgroundColor: datasetsEjemplo.irradiancia.backgroundColor,
+          borderWidth: 3,
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, position: 'top' }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    function cambiarGrafica(tipo, btn) {
+      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      const sel = datasetsEjemplo[tipo];
+      miGrafica.data.datasets[0].label = sel.label;
+      miGrafica.data.datasets[0].data = sel.data;
+      miGrafica.data.datasets[0].borderColor = sel.borderColor;
+      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
+      miGrafica.update();
+    }
+
+    // 3. CARRUSEL AUTOMÁTICO DEL HERO BANNER
+    const slides = document.querySelectorAll('.hero-slide');
+    const captionEl = document.getElementById('slide-caption');
+    let currentSlide = 0;
+
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+      captionEl.textContent = slides[currentSlide].getAttribute('data-caption');
+    }, 5500);
+
+    // 4. CONTROL DE VENTANAS MODALES Y MENÚ MÓVIL
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBg(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('nav-menu').classList.toggle('show');
+    });
   </script>
 </body>
 </html>
