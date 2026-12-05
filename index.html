@@ -1591,8 +1591,15 @@
     }
 
     async function cargarUltimoDato() {
+      const badgeEl = document.getElementById("ultima-lectura");
       try {
-        const resp = await fetch(API_URL, { cache: "no-store" });
+        const resp = await fetch(API_URL, {
+          method: "GET",
+          redirect: "follow"
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
         const data = await resp.json();
 
         if (data.status === "ok" && data.latest) {
@@ -1601,10 +1608,11 @@
             actualizarGraficaConHistorial(data.history, data.latest.fecha_local);
           }
         } else {
-          document.getElementById("ultima-lectura").textContent = data.message || "Sin datos recientes.";
+          badgeEl.textContent = data.message || "Sin datos recientes.";
         }
       } catch (err) {
-        document.getElementById("ultima-lectura").textContent = "Error de conexión con la estación.";
+        console.error("Detalle error API:", err);
+        badgeEl.textContent = "Error de conexión (verifica permisos 'Cualquier persona' en Apps Script).";
       }
     }
 
