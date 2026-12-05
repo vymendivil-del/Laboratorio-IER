@@ -1597,7 +1597,9 @@
 
         if (data.status === "ok" && data.latest) {
           renderizarDatosClima(data.latest);
-          // Si tu API en el futuro devuelve un arreglo `history`, aquí se puede alimentar la gráfica automáticamente
+          if (Array.isArray(data.history) && data.history.length > 0) {
+            actualizarGraficaConHistorial(data.history, data.latest.fecha_local);
+          }
         } else {
           document.getElementById("ultima-lectura").textContent = data.message || "Sin datos recientes.";
         }
@@ -1610,24 +1612,27 @@
     cargarUltimoDato();
     setInterval(cargarUltimoDato, INTERVALO_MS);
 
-    // 2. GRÁFICA HISTÓRICA CON CHART.JS (LISTA PARA CONECTAR CON HISTORIAL)
+    // 2. GRÁFICA HISTÓRICA EN TIEMPO REAL CON CHART.JS
     const ctx = document.getElementById('historicoChart').getContext('2d');
-    const datasetsEjemplo = {
+    let tipoGraficaActual = 'irradiancia';
+
+    const seriesReales = {
+      labels: [],
       irradiancia: {
         label: 'Irradiancia Solar (W/m²)',
-        data: [0, 120, 450, 780, 910, 840, 520, 180, 10],
+        data: [],
         borderColor: '#ea580c',
         backgroundColor: 'rgba(234, 88, 12, 0.15)'
       },
       temperatura: {
         label: 'Temperatura Exterior (°C)',
-        data: [23, 24.5, 27, 30.2, 32.5, 33.1, 31, 28, 25.5],
+        data: [],
         borderColor: '#dc2626',
         backgroundColor: 'rgba(220, 38, 38, 0.12)'
       },
       viento: {
         label: 'Velocidad de Viento (m/s)',
-        data: [1.1, 1.4, 2.1, 2.8, 3.4, 3.9, 3.2, 2.0, 1.5],
+        data: [],
         borderColor: '#0284c7',
         backgroundColor: 'rgba(2, 132, 199, 0.15)'
       }
@@ -1636,15 +1641,17 @@
     let miGrafica = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '17:00', '18:00', '19:00'],
+        labels: [],
         datasets: [{
-          label: datasetsEjemplo.irradiancia.label,
-          data: datasetsEjemplo.irradiancia.data,
-          borderColor: datasetsEjemplo.irradiancia.borderColor,
-          backgroundColor: datasetsEjemplo.irradiancia.backgroundColor,
+          label: seriesReales.irradiancia.label,
+          data: [],
+          borderColor: seriesReales.irradiancia.borderColor,
+          backgroundColor: seriesReales.irradiancia.backgroundColor,
           borderWidth: 3,
+          pointRadius: 3,
+          pointHoverRadius: 6,
           fill: true,
-          tension: 0.35
+          tension: 0.3
         }]
       },
       options: {
@@ -1659,11 +1666,27 @@
       }
     });
 
+    function actualizarGraficaConHistorial(history, fechaDia) {
+      seriesReales.labels = history.map(item => item.hora);
+      seriesReales.irradiancia.data = history.map(item => item.irr);
+      seriesReales.temperatura.data = history.map(item => item.temp);
+      seriesReales.viento.data = history.map(item => item.viento);
+
+      const sel = seriesReales[tipoGraficaActual];
+      miGrafica.data.labels = seriesReales.labels;
+      miGrafica.data.datasets[0].label = `${sel.label} • ${fechaDia || ''}`;
+      miGrafica.data.datasets[0].data = sel.data;
+      miGrafica.data.datasets[0].borderColor = sel.borderColor;
+      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
+      miGrafica.update();
+    }
+
     function cambiarGrafica(tipo, btn) {
+      tipoGraficaActual = tipo;
       document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
 
-      const sel = datasetsEjemplo[tipo];
+      const sel = seriesReales[tipo];
       miGrafica.data.datasets[0].label = sel.label;
       miGrafica.data.datasets[0].data = sel.data;
       miGrafica.data.datasets[0].borderColor = sel.borderColor;
