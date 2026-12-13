@@ -1897,6 +1897,34 @@
     </div>
   </div>
 
+  <!-- Modal: Profesores (acceso directo desde la franja superior) -->
+  <div class="modal-backdrop" id="modal-profesores" onclick="closeModalOnBg(event, 'modal-profesores')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('modal-profesores')">✕</button>
+      <span class="section-tag">Cuerpo Académico</span>
+      <h2>Docentes e Investigadores de Laboratorio</h2>
+      <p style="margin-bottom: 14px; color: var(--muted);">
+        Conoce a los profesores investigadores responsables de la operación, proyectos y prácticas en nuestros laboratorios.
+      </p>
+      <div class="prof-card">
+        <strong>Dr. Omar Sarracino Martínez</strong>
+        <span>Encargado del Laboratorio de Energías Renovables</span>
+      </div>
+      <div class="prof-card">
+        <strong>Dr. Geovanni Hernández Gálvez</strong>
+        <span>Encargado del Laboratorio de Túnel de Viento</span>
+      </div>
+      <div class="prof-card">
+        <strong>Dr. Jacobo Córdova Aquino</strong>
+        <span>Docente e Investigador de Laboratorio</span>
+      </div>
+      <div class="prof-card">
+        <strong>Prof. Noé de la Cruz Santiago</strong>
+        <span>Docente de Laboratorio</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Instalaciones -->
   <div class="modal-backdrop" id="modal-instalaciones" onclick="closeModalOnBg(event, 'modal-instalaciones')">
     <div class="modal-box">
@@ -2144,17 +2172,28 @@
 
     // 4. CONTROL DE VENTANAS MODALES Y MENÚ MÓVIL
     function openModal(id) {
-      document.getElementById(id).classList.add('open');
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add('open');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove('open');
     }
 
     function closeModalOnBg(event, id) {
       if (event.target.id === id) {
         closeModal(id);
       }
+    }
+
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => {
+        document.getElementById('nav-menu').classList.toggle('show');
+      });
+    }
+
     // 5. NAVEGACIÓN ENTRE VISTA PRINCIPAL, EQUIPAMIENTO Y MEMORIA RICAIER
     function mostrarVista(vista) {
       const vInicio = document.getElementById('vista-inicio');
