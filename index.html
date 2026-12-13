@@ -1153,9 +1153,86 @@
 
     .catalog-img-box {
       position: relative;
-      height: 210px;
-      background-color: #e2e8f0;
+      height: 230px;
+      background-color: #0f172a;
       overflow: hidden;
+      cursor: pointer;
+    }
+
+    .catalog-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .catalog-img-box:hover img {
+      transform: scale(1.04);
+    }
+
+    /* En la memoria del Congreso RICAIER las fotos son verticales/grupales:
+       damos mayor altura y alineación superior para que se vean los rostros completos */
+    #vista-ricai .catalog-img-box {
+      height: 360px;
+    }
+
+    #vista-ricai .catalog-img-box img {
+      object-position: top center;
+    }
+
+    /* Lightbox para ver cualquier foto completa sin recortes al hacer clic */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.9);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 92vw;
+      max-height: 90vh;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      color: #f8fafc;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -16px;
+      right: -16px;
+      background: var(--ier-orange);
+      color: #ffffff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     .catalog-img-box img {
@@ -1725,8 +1802,8 @@
       <div class="catalog-grid" style="margin-bottom: 48px;">
         <!-- Foto 2: Grupal -->
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 250px;">
-            <span class="catalog-tag">Delegación UPCH</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Delegación UPCH • Clic para ampliar</span>
             <img src="ricai-grupal.jpg" data-base="ricai-grupal" data-fallback="https://placehold.co/800x500/1e3a8a/ffffff?text=Foto+Grupal+Delegacion+UPCH" alt="Foto grupal delegación UPCH en el Congreso RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1738,8 +1815,8 @@
 
         <!-- Foto 3: Presentación del RICAIER -->
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 250px;">
-            <span class="catalog-tag">Congreso Internacional</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Congreso Internacional • Clic para ampliar</span>
             <img src="ricai-inauguracion.jpg" data-base="ricai-inauguracion" data-fallback="https://placehold.co/800x500/ea580c/ffffff?text=Presentacion+1er+Congreso+RICAIER" alt="Presentación del 1er Congreso Internacional RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1751,8 +1828,8 @@
 
         <!-- Foto 1: Parque Eólico en La Ventosa -->
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 250px;">
-            <span class="catalog-tag">Visita de Campo</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Visita de Campo • Clic para ampliar</span>
             <img src="ricai-ventosa.jpg" data-base="ricai-ventosa" data-fallback="https://placehold.co/800x500/15803d/ffffff?text=Parque+Eolico+La+Ventosa" alt="Visita a parque de aerogeneradores en La Ventosa, Oaxaca" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1774,8 +1851,8 @@
 
       <div class="catalog-grid">
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #1</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #1 • Clic para ampliar</span>
             <img src="ricai-cartel-1.jpg" data-base="ricai-cartel-1" data-fallback="https://placehold.co/600x420/0f766e/ffffff?text=Presentacion+de+Cartel+1" alt="Presentación de cartel científico 1 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1786,8 +1863,8 @@
         </article>
 
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #2</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #2 • Clic para ampliar</span>
             <img src="ricai-cartel-2.jpg" data-base="ricai-cartel-2" data-fallback="https://placehold.co/600x420/1e3a8a/ffffff?text=Presentacion+de+Cartel+2" alt="Presentación de cartel científico 2 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1798,8 +1875,8 @@
         </article>
 
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #3</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #3 • Clic para ampliar</span>
             <img src="ricai-cartel-3.jpg" data-base="ricai-cartel-3" data-fallback="https://placehold.co/600x420/ea580c/ffffff?text=Presentacion+de+Cartel+3" alt="Presentación de cartel científico 3 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1810,8 +1887,8 @@
         </article>
 
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #4</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #4 • Clic para ampliar</span>
             <img src="ricai-cartel-4.jpg" data-base="ricai-cartel-4" data-fallback="https://placehold.co/600x420/15803d/ffffff?text=Presentacion+de+Cartel+4" alt="Presentación de cartel científico 4 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1822,8 +1899,8 @@
         </article>
 
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #5</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #5 • Clic para ampliar</span>
             <img src="ricai-cartel-5.jpg" data-base="ricai-cartel-5" data-fallback="https://placehold.co/600x420/1d4ed8/ffffff?text=Presentacion+de+Cartel+5" alt="Presentación de cartel científico 5 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1834,8 +1911,8 @@
         </article>
 
         <article class="catalog-card">
-          <div class="catalog-img-box" style="height: 230px;">
-            <span class="catalog-tag">Cartel Científico #6</span>
+          <div class="catalog-img-box" onclick="abrirLightbox(this)">
+            <span class="catalog-tag">Cartel Científico #6 • Clic para ampliar</span>
             <img src="ricai-cartel-6.jpg" data-base="ricai-cartel-6" data-fallback="https://placehold.co/600x420/0f766e/ffffff?text=Presentacion+de+Cartel+6" alt="Presentación de cartel científico 6 en RICAIER" onerror="cargarFotoEquipo(this)" />
           </div>
           <div class="catalog-body">
@@ -1994,12 +2071,12 @@
           • Modelado y pronóstico de irradiancia solar en la región de la Chontalpa.<br>
           • Síntesis de películas delgadas para celdas solares de nueva generación.<br>
           • Diseño y simulación aerodinámica de álabes en túnel de viento.<br>
-          • Sistemas híbridos sustentables para comunidades rurales.
-        </p>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--muted);">
-        <em>* Aquí podrás listar los títulos específicos de tesis concluidas y en proceso cuando tu asesor te comparta el listado.</em>
-      </p>
+  <!-- Lightbox para ver fotografías completas en pantalla grande -->
+  <div class="lightbox-backdrop" id="lightbox-visor" onclick="if(event.target.id==='lightbox-visor') cerrarLightbox()">
+    <div class="lightbox-content">
+      <button class="lightbox-close" onclick="cerrarLightbox()" aria-label="Cerrar imagen">✕</button>
+      <img id="lightbox-img" src="" alt="Vista ampliada" />
+      <div class="lightbox-caption" id="lightbox-caption"></div>
     </div>
   </div>
 
@@ -2316,6 +2393,19 @@
         img.onerror = null;
         img.src = img.getAttribute('data-fallback');
       }
+    }
+
+    // 7. VISOR AMPLIADO (LIGHTBOX) PARA VER FOTOS COMPLETAS SIN RECORTES
+    function abrirLightbox(box) {
+      const img = box.querySelector('img');
+      if (!img) return;
+      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox-caption').textContent = img.alt || '';
+      document.getElementById('lightbox-visor').classList.add('open');
+    }
+
+    function cerrarLightbox() {
+      document.getElementById('lightbox-visor').classList.remove('open');
     }
   </script>
 </body>
