@@ -400,13 +400,13 @@
     .sc-2::before { background-image: url('https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=600&q=80'); }
 
     .sc-3 { background-color: #c2410c; }
-    .sc-3::before { background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80'); }
+    .sc-3::before { background-image: url('equipo-tunel-viento.jpg'), url('equipo-tunel-viento.jpeg'), url('equipo-tunel-viento.png'); }
 
     .sc-4 { background-color: #0f766e; }
     .sc-4::before { background-image: url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80'); }
 
     .sc-5 { background-color: #1d4ed8; }
-    .sc-5::before { background-image: url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=600&q=80'); }
+    .sc-5::before { background-image: url('ricai-ventosa.jpg'), url('ricai-ventosa.jpeg'), url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=600&q=80'); }
 
     .strip-card span, .strip-card small {
       position: relative;
@@ -1266,7 +1266,6 @@
         <ul id="nav-menu">
           <li><a href="#inicio" onclick="mostrarVista('inicio')">Inicio</a></li>
           <li><button class="nav-btn" onclick="openModal('modal-nosotros')">Nosotros</button></li>
-          <li><button class="nav-btn" onclick="mostrarVista('equipamiento')">Equipamiento</button></li>
           <li><a href="#estacion-meteorologica" onclick="mostrarVista('inicio')">Estación Meteorológica</a></li>
           <li><a href="#contacto" onclick="mostrarVista('inicio')" class="nav-cta">Contacto</a></li>
         </ul>
@@ -1281,10 +1280,10 @@
 
   <!-- 3. PORTADA PRINCIPAL (HERO BANNER CON TRANSICIÓN DE LABORATORIOS) -->
   <section class="hero" id="inicio">
-    <!-- Imagen 1: Laboratorio de Eólica y Fotovoltaica (Reemplazar URL por foto real) -->
-    <div class="hero-slide active" data-caption="Laboratorio de Energía Eólica y Fotovoltaica" style="background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80');"></div>
-    <!-- Imagen 2: Laboratorio Multidisciplinario (Reemplazar URL por foto real) -->
-    <div class="hero-slide" data-caption="Laboratorio Multidisciplinario de Simulación y Materiales" style="background-image: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80');"></div>
+    <!-- Imagen 1: Laboratorio de Energía Eólica y Fotovoltaica (subir como slide-eolica-fv.jpg/.jpeg) -->
+    <div class="hero-slide active" data-caption="Laboratorio de Energía Eólica y Fotovoltaica" style="background-image: url('slide-eolica-fv.jpg'), url('slide-eolica-fv.jpeg'), url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80');"></div>
+    <!-- Imagen 2: Laboratorio Multidisciplinario (subir como slide-multidisciplinario.jpg/.jpeg) -->
+    <div class="hero-slide" data-caption="Laboratorio Multidisciplinario" style="background-image: url('slide-multidisciplinario.jpg'), url('slide-multidisciplinario.jpeg'), url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80');"></div>
 
     <div class="hero-overlay"></div>
 
@@ -1375,70 +1374,23 @@
     </div>
   </section>
 
-  <!-- 6. EQUIPAMIENTO Y EXPERIENCIAS DE CAMPO -->
-  <!-- 6. INFRAESTRUCTURA RESUMIDA Y EXPERIENCIAS DE CAMPO -->
-  <section class="section" id="infraestructura-resumen">
-    <div class="section-header">
-      <div>
-        <span class="section-tag">Infraestructura Tecnológica</span>
-        <h2 class="section-title">Equipamiento de Laboratorio y Simulación</h2>
-        <div class="title-underline"></div>
-      </div>
-      <button class="btn-primary" onclick="mostrarVista('equipamiento')">Ver Catálogo Completo con Fotos →</button>
-    </div>
-
-    <div class="equip-grid">
-      <!-- Tarjeta 1: Equipo de Laboratorio y Caracterización -->
-      <div class="equip-card">
-        <div class="equip-card-top">
-          <span class="equip-badge badge-lab">Laboratorio Experimental</span>
-        </div>
-        <div class="equip-body">
-          <h3>Síntesis, Materiales y Pruebas Físicas</h3>
-          <p style="font-size: 0.9rem; color: var(--muted);">
-            Instrumentación especializada para el desarrollo de celdas, recubrimientos y análisis térmico/químico.
-          </p>
-          <ul class="equip-list">
-            <li><strong>Horno de Sinterización Tubular:</strong> Compactación y unión térmica controlada (1,000 °C – 1,800 °C).</li>
-            <li><strong>Spin Coater:</strong> Deposición de películas delgadas uniformes por fuerza centrífuga.</li>
-            <li><strong>Parrilla Eléctrica y Horno de Convección:</strong> Calentamiento, secado y curado seguro de muestras.</li>
-            <li><strong>Campana de Extracción:</strong> Contención y expulsión segura de humos y vapores químicos.</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Tarjeta 2: Equipo de Práctica y Simulación -->
-      <div class="equip-card">
-        <div class="equip-card-top">
-          <span class="equip-badge badge-sim">Simulación y Generación</span>
-        </div>
-        <div class="equip-body">
-          <h3>Modelado Energético y Bancos de Prueba</h3>
-          <p style="font-size: 0.9rem; color: var(--muted);">
-            Herramientas para evaluar el desempeño aerodinámico, eléctrico y climático de tecnologías renovables.
-          </p>
-          <ul class="equip-list">
-            <li><strong>Túnel de Viento (Simulador):</strong> Medición de fuerzas aerodinámicas sobre perfiles estáticos.</li>
-            <li><strong>Sistema Híbrido (Eólico-Solar):</strong> Generación eléctrica continua y complementaria.</li>
-            <li><strong>Estación Meteorológica Automatizada:</strong> Adquisición y monitoreo ambiental 24/7.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bloque Destacado: Viajes Académicos y Proyectos (Para Aspirantes) -->
-    <div class="trip-banner" id="experiencias">
+  <!-- 6. EXPERIENCIAS DE CAMPO E INDICADORES DE IMPACTO -->
+  <section class="section" id="experiencias" style="padding-top: 24px;">
+    <!-- Bloque Destacado: 1er Congreso Internacional RICAIER (UNISTMO, Oaxaca) -->
+    <div class="trip-banner" style="margin-top: 24px;">
       <div class="trip-content">
-        <span class="section-tag" style="color: #fdba74;">Vive la Ingeniería en Energías Renovables</span>
-        <h3>Vinculación Nacional y Viajes de Estudio: Coloquio en La Ventosa, Oaxaca</h3>
+        <span class="section-tag" style="color: #fdba74;">Vinculación Nacional y Divulgación Científica</span>
+        <h3>1er Congreso Internacional RICAIER — Universidad del Istmo (UNISTMO), Oaxaca</h3>
         <p>
-          Nuestros estudiantes llevan lo aprendido en el laboratorio al campo real. Participamos activamente en congresos nacionales y visitas técnicas a los parques eólicos más importantes de México, como <strong>La Ventosa, Oaxaca</strong>, donde conocen de cerca aerogeneradores de gran escala y presentan sus avances de investigación.
+          Estudiantes de <strong>Ingeniería en Energías Renovables</strong> y de la <strong>Maestría en Energía y Desarrollo Sustentable</strong> participaron activamente presentando ponencias orales y carteles científicos en la UNISTMO, complementando su formación con una visita técnica a los parques de aerogeneradores en <strong>La Ventosa, Oaxaca</strong>.
         </p>
-        <div>
-          <button class="btn-primary" onclick="openModal('modal-investigacion')">Ver Proyectos y Líneas de Tesis</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <button class="btn-primary" onclick="mostrarVista('ricai')">Ver Memoria del Congreso RICAIER</button>
+          <button class="btn-outline" onclick="openModal('modal-investigacion')">Líneas de Investigación y Tesis</button>
         </div>
       </div>
-      <div class="trip-image" role="img" aria-label="Aerogeneradores en parque eólico"></div>
+      <!-- Foto 1: Parque eólico en La Ventosa, Oaxaca -->
+      <div class="trip-image" role="img" aria-label="Visita técnica a parque de aerogeneradores en La Ventosa, Oaxaca" style="background-image: url('ricai-ventosa.jpg'), url('ricai-ventosa.jpeg'), url('ricai-ventosa.png'), url('https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=900&q=80');"></div>
     </div>
 
     <!-- Indicadores Numéricos -->
@@ -1497,7 +1449,7 @@
           <li>
             <a href="#" onclick="openModal('modal-investigacion'); return false;">
               <span class="check">✓</span>
-              <span>Maestría en Medio Ambiente y Desarrollo Sustentable</span>
+              <span>Maestría en Energía y Desarrollo Sustentable</span>
             </a>
           </li>
         </ul>
@@ -1710,6 +1662,159 @@
     </section>
   </div> <!-- Fin de #vista-equipamiento -->
 
+  <!-- =========================================================
+       VISTA 3: MEMORIA DEL 1ER CONGRESO INTERNACIONAL RICAIER
+       ========================================================= -->
+  <div id="vista-ricai" class="view-container hidden">
+    <div class="equip-page-hero">
+      <div class="equip-page-hero-inner">
+        <button class="back-home-btn" onclick="mostrarVista('inicio')">← Volver a la Portada Principal</button>
+        <span class="hero-badge" style="display: block;">Divulgación Científica y Visitas Técnicas • Oaxaca, México</span>
+        <h1 style="font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; margin-bottom: 10px;">
+          1er Congreso Internacional RICAIER
+        </h1>
+        <p style="max-width: 780px; color: #cbd5e1; font-size: 1.02rem;">
+          Memoria fotográfica y académica de la participación de la delegación de la UPCH (Licenciatura en Ingeniería en Energías Renovables y Maestría en Energía y Desarrollo Sustentable) en la Universidad del Istmo (UNISTMO) y la visita técnica al parque eólico de La Ventosa.
+        </p>
+      </div>
+    </div>
+
+    <section class="section">
+      <!-- Destacado Principal: Foto Grupal y Presentación Oficial -->
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Delegación UPCH en Oaxaca</span>
+          <h2 class="section-title">Momentos Destacados y Visita Técnica</h2>
+          <div class="title-underline"></div>
+        </div>
+      </div>
+
+      <div class="catalog-grid" style="margin-bottom: 48px;">
+        <!-- Foto 2: Grupal -->
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 250px;">
+            <span class="catalog-tag">Delegación UPCH</span>
+            <img src="ricai-grupal.jpg" data-base="ricai-grupal" data-fallback="https://placehold.co/800x500/1e3a8a/ffffff?text=Foto+Grupal+Delegacion+UPCH" alt="Foto grupal delegación UPCH en el Congreso RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">Universidad del Istmo (UNISTMO)</span>
+            <h3>Delegación Estudiantil y Académica</h3>
+            <p>Estudiantes de Ingeniería en Energías Renovables y de la Maestría en Energía y Desarrollo Sustentable representando a la Universidad Popular de la Chontalpa en el 1er Congreso Internacional RICAIER.</p>
+          </div>
+        </article>
+
+        <!-- Foto 3: Presentación del RICAIER -->
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 250px;">
+            <span class="catalog-tag">Congreso Internacional</span>
+            <img src="ricai-inauguracion.jpg" data-base="ricai-inauguracion" data-fallback="https://placehold.co/800x500/ea580c/ffffff?text=Presentacion+1er+Congreso+RICAIER" alt="Presentación del 1er Congreso Internacional RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">Sede UNISTMO • Oaxaca</span>
+            <h3>Presentación del 1er Congreso RICAIER</h3>
+            <p>Foro internacional de intercambio científico, conferencias magistrales y mesas de trabajo enfocado en la transición energética, innovación tecnológica y desarrollo sustentable.</p>
+          </div>
+        </article>
+
+        <!-- Foto 1: Parque Eólico en La Ventosa -->
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 250px;">
+            <span class="catalog-tag">Visita de Campo</span>
+            <img src="ricai-ventosa.jpg" data-base="ricai-ventosa" data-fallback="https://placehold.co/800x500/15803d/ffffff?text=Parque+Eolico+La+Ventosa" alt="Visita a parque de aerogeneradores en La Ventosa, Oaxaca" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">La Ventosa, Istmo de Tehuantepec</span>
+            <h3>Visita Técnica a Parque de Aerogeneradores</h3>
+            <p>Recorrido técnico en una de las zonas con mayor potencial eólico del mundo, observando de cerca la operación, escala e infraestructura de aerogeneradores comerciales.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Galería de Carteles Científicos y Ponencias (Fotos 4 a 9) -->
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Divulgación de Resultados</span>
+          <h2 class="section-title">Presentación de Carteles Científicos y Ponencias</h2>
+          <div class="title-underline"></div>
+        </div>
+      </div>
+
+      <div class="catalog-grid">
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #1</span>
+            <img src="ricai-cartel-1.jpg" data-base="ricai-cartel-1" data-fallback="https://placehold.co/600x420/0f766e/ffffff?text=Presentacion+de+Cartel+1" alt="Presentación de cartel científico 1 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Presentación de resultados experimentales y de simulación desarrollados en los laboratorios de la UPCH ante investigadores y asistentes del congreso.</p>
+          </div>
+        </article>
+
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #2</span>
+            <img src="ricai-cartel-2.jpg" data-base="ricai-cartel-2" data-fallback="https://placehold.co/600x420/1e3a8a/ffffff?text=Presentacion+de+Cartel+2" alt="Presentación de cartel científico 2 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Divulgación de avances en tecnologías renovables, caracterización de materiales y aprovechamiento energético sustentable.</p>
+          </div>
+        </article>
+
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #3</span>
+            <img src="ricai-cartel-3.jpg" data-base="ricai-cartel-3" data-fallback="https://placehold.co/600x420/ea580c/ffffff?text=Presentacion+de+Cartel+3" alt="Presentación de cartel científico 3 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Participación activa en las sesiones de carteles científicos, fortaleciendo la vinculación académica con instituciones nacionales e internacionales.</p>
+          </div>
+        </article>
+
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #4</span>
+            <img src="ricai-cartel-4.jpg" data-base="ricai-cartel-4" data-fallback="https://placehold.co/600x420/15803d/ffffff?text=Presentacion+de+Cartel+4" alt="Presentación de cartel científico 4 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Muestra de proyectos aplicados desarrollados por estudiantes de licenciatura y posgrado de nuestra universidad.</p>
+          </div>
+        </article>
+
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #5</span>
+            <img src="ricai-cartel-5.jpg" data-base="ricai-cartel-5" data-fallback="https://placehold.co/600x420/1d4ed8/ffffff?text=Presentacion+de+Cartel+5" alt="Presentación de cartel científico 5 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Intercambio técnico y retroalimentación académica sobre metodologías de diseño y simulación energética.</p>
+          </div>
+        </article>
+
+        <article class="catalog-card">
+          <div class="catalog-img-box" style="height: 230px;">
+            <span class="catalog-tag">Cartel Científico #6</span>
+            <img src="ricai-cartel-6.jpg" data-base="ricai-cartel-6" data-fallback="https://placehold.co/600x420/0f766e/ffffff?text=Presentacion+de+Cartel+6" alt="Presentación de cartel científico 6 en RICAIER" onerror="cargarFotoEquipo(this)" />
+          </div>
+          <div class="catalog-body">
+            <span class="catalog-loc">IER • Maestría en Energía y Desarrollo Sustentable</span>
+            <h3>Exposición de Cartel de Investigación</h3>
+            <p>Cierre de participación en la jornada de divulgación científica del 1er Congreso Internacional RICAIER.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div> <!-- Fin de #vista-ricai -->
+
   <!-- 8. PIE DE PÁGINA INSTITUCIONAL -->
   <footer>
     <div class="footer-grid">
@@ -1763,59 +1868,31 @@
         El <strong>Laboratorio de Diseño y Simulación de Tecnologías Renovables</strong> pertenece a la carrera de Ingeniería en Energías Renovables de la Universidad Popular de la Chontalpa (UPCH). Nuestro objetivo es impulsar la investigación aplicada y ofrecer a los estudiantes una formación práctica de alto nivel.
       </p>
       <div class="prof-card">
-        <strong>Misión</strong>
-        <p style="font-size: 0.92rem; margin-top: 4px;">
-          Formar ingenieros e investigadores competentes en el aprovechamiento, diseño y simulación de fuentes renovables de energía, contribuyendo al desarrollo sustentable de Tabasco y México.
-        </p>
-      </div>
-      <div class="prof-card">
-        <strong>Visión</strong>
-        <p style="font-size: 0.92rem; margin-top: 4px;">
-          Consolidarnos como un laboratorio referente en el sureste mexicano en caracterización de recursos energéticos, materiales avanzados y tecnologías limpias.
-        </p>
-      </div>
-      <div class="prof-card">
-        <strong>Líneas de Investigación</strong>
-        <p style="font-size: 0.92rem; margin-top: 4px;">
-          • Energía Solar Fotovoltaica y Térmica<br>
-          • Energía Eólica y Aerodinámica<br>
-          • Ciencia de Materiales para Aplicaciones Energéticas<br>
-          • Evaluación de Recursos Climáticos y Eficiencia Energética
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Profesores -->
-  <div class="modal-backdrop" id="modal-profesores" onclick="closeModalOnBg(event, 'modal-profesores')">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeModal('modal-profesores')">✕</button>
-      <span class="section-tag">Cuerpo Académico</span>
-      <h2>Profesores e Investigadores del Laboratorio</h2>
-      <p style="margin-bottom: 16px; color: var(--muted);">
-        Conoce a los docentes e investigadores que lideran los proyectos y prácticas en nuestros laboratorios:
-      </p>
-
-      <div class="prof-card">
-        <strong>Dr. Omar [Apellidos por completar]</strong>
-        <span>Doctor en Energía Fotovoltaica • Investigador Líder</span>
-        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en sistemas fotovoltaicos, caracterización solar y desarrollo de proyectos en energías renovables.</p>
+        <strong>Dr. Omar Sarracino Martínez</strong>
+        <span>Encargado del Laboratorio de Energías Renovables</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Responsable académico y de proyectos en sistemas de aprovechamiento de energías renovables.</p>
       </div>
 
       <div class="prof-card">
-        <strong>Dr. Giovanni [Apellidos por completar]</strong>
-        <span>Doctor en Energía Eólica</span>
-        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en aerodinámica, evaluación del recurso eólico y pruebas en túnel de viento.</p>
+        <strong>Dr. Geovanni Hernández Gálvez</strong>
+        <span>Encargado del Laboratorio de Túnel de Viento</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Responsable de pruebas aerodinámicas, simulación en túnel de viento y estudios de energía eólica.</p>
       </div>
 
       <div class="prof-card">
-        <strong>Mtro. Noé [Apellidos por completar]</strong>
-        <span>Maestro en Ciencia de los Materiales</span>
-        <p style="font-size: 0.88rem; margin-top: 4px;">Especialista en síntesis de materiales, recubrimientos mediante spin coating y tratamientos térmicos.</p>
+        <strong>Dr. Jacobo Córdova Aquino</strong>
+        <span>Docente e Investigador de Laboratorio</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Colaborador en proyectos de investigación aplicada y prácticas de laboratorio.</p>
+      </div>
+
+      <div class="prof-card">
+        <strong>Prof. Noé de la Cruz Santiago</strong>
+        <span>Docente de Laboratorio</span>
+        <p style="font-size: 0.88rem; margin-top: 4px;">Docente encargado de prácticas experimentales y caracterización de materiales.</p>
       </div>
 
       <p style="font-size: 0.85rem; color: var(--muted); margin-top: 12px;">
-        <em>* Espacio preparado para agregar al resto de la plantilla docente y sus líneas de investigación.</em>
+        <em>* Espacio preparado para integrar los grados de formación específicos y líneas de investigación detalladas de cada docente.</em>
       </p>
     </div>
   </div>
@@ -1848,7 +1925,7 @@
       <span class="section-tag">Producción Científica</span>
       <h2>Investigación, Tesis y Posgrado</h2>
       <p style="margin-bottom: 14px;">
-        En nuestros laboratorios se desarrollan tesis de licenciatura en <strong>Ingeniería en Energías Renovables</strong>, así como proyectos de posgrado vinculados a la <strong>Maestría en Medio Ambiente y Desarrollo Sustentable</strong>.
+        En nuestros laboratorios se desarrollan tesis de licenciatura en <strong>Ingeniería en Energías Renovables</strong>, así como proyectos de posgrado vinculados a la <strong>Maestría en Energía y Desarrollo Sustentable</strong>.
       </p>
       <div class="prof-card">
         <strong>Áreas de Desarrollo de Tesis Activas</strong>
@@ -2078,25 +2155,25 @@
       if (event.target.id === id) {
         closeModal(id);
       }
-    }
-
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-      document.getElementById('nav-menu').classList.toggle('show');
-    });
-
-    // 5. NAVEGACIÓN ENTRE VISTA PRINCIPAL Y CATÁLOGO DE EQUIPAMIENTO
+    // 5. NAVEGACIÓN ENTRE VISTA PRINCIPAL, EQUIPAMIENTO Y MEMORIA RICAIER
     function mostrarVista(vista) {
       const vInicio = document.getElementById('vista-inicio');
       const vEquip = document.getElementById('vista-equipamiento');
+      const vRicai = document.getElementById('vista-ricai');
       const navMenu = document.getElementById('nav-menu');
       navMenu.classList.remove('show');
 
+      vInicio.classList.add('hidden');
+      vEquip.classList.add('hidden');
+      vRicai.classList.add('hidden');
+
       if (vista === 'equipamiento') {
-        vInicio.classList.add('hidden');
         vEquip.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (vista === 'ricai') {
+        vRicai.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        vEquip.classList.add('hidden');
         vInicio.classList.remove('hidden');
       }
     }
