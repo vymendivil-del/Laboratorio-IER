@@ -348,6 +348,34 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
+    .slide-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 24px;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+    }
+
+    .slide-arrow {
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .slide-arrow:hover {
+      background: var(--ier-orange);
+    }
+
     /* =========================================================
        4. FRANJA DE 5 ACCESOS RÁPIDOS (ESTILO UPCH ADAPTADO)
        ========================================================= */
@@ -1281,9 +1309,9 @@
   <!-- 3. PORTADA PRINCIPAL (HERO BANNER CON TRANSICIÓN DE LABORATORIOS) -->
   <section class="hero" id="inicio">
     <!-- Imagen 1: Laboratorio de Energía Eólica y Fotovoltaica (subir como slide-eolica-fv.jpg/.jpeg) -->
-    <div class="hero-slide active" data-caption="Laboratorio de Energía Eólica y Fotovoltaica" style="background-image: url('slide-eolica-fv.jpg'), url('slide-eolica-fv.jpeg'), url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80');"></div>
+    <div class="hero-slide active" data-base="slide-eolica-fv" data-fallback="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80" data-caption="Laboratorio de Energía Eólica y Fotovoltaica" style="background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80');"></div>
     <!-- Imagen 2: Laboratorio Multidisciplinario (subir como slide-multidisciplinario.jpg/.jpeg) -->
-    <div class="hero-slide" data-caption="Laboratorio Multidisciplinario" style="background-image: url('slide-multidisciplinario.jpg'), url('slide-multidisciplinario.jpeg'), url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80');"></div>
+    <div class="hero-slide" data-base="slide-multidisciplinario" data-fallback="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80" data-caption="Laboratorio Multidisciplinario" style="background-image: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80');"></div>
 
     <div class="hero-overlay"></div>
 
@@ -1297,6 +1325,11 @@
         <button class="btn-primary" onclick="openModal('modal-nosotros')">Conoce la Carrera y Misión</button>
         <a href="#experiencias" class="btn-outline">Explorar Proyectos y Viajes</a>
       </div>
+    </div>
+
+    <div class="slide-controls">
+      <button class="slide-arrow" onclick="cambiarSlideManual(-1)" aria-label="Imagen anterior">‹</button>
+      <button class="slide-arrow" onclick="cambiarSlideManual(1)" aria-label="Siguiente imagen">›</button>
     </div>
 
     <div class="slide-caption" id="slide-caption">Laboratorio de Energía Eólica y Fotovoltaica</div>
@@ -1998,8 +2031,8 @@
     }
 
     function renderizarDatosClima(latest) {
-      // Actualizar tarjetas grandes
       const cont = document.getElementById("tarjetas-clima");
+      if (!cont) return;
       cont.innerHTML = "";
 
       CAMPOS.forEach(campo => {
@@ -2017,15 +2050,105 @@
         cont.appendChild(card);
       });
 
-      // Actualizar cintillo superior (sin tarjetas)
-      document.getElementById("tk-irr").textContent = latest.irradiancia_wm2 ? `${latest.irradiancia_wm2} W/m²` : "-- W/m²";
-      document.getElementById("tk-viento").textContent = latest.vel_viento_ms ? `${latest.vel_viento_ms} m/s` : "-- m/s";
-      document.getElementById("tk-temp").textContent = latest.temp_out_c ? `${latest.temp_out_c} °C` : "-- °C";
-      document.getElementById("tk-hum").textContent = latest.hum_out_pct ? `${latest.hum_out_pct} %` : "-- %";
+      document.getElementById("tk-irr").textContent = latest.irradiancia_wm2 !== "" && latest.irradiancia_wm2 !== undefined ? `${latest.irradiancia_wm2} W/m²` : "-- W/m²";
+      document.getElementById("tk-viento").textContent = latest.vel_viento_ms !== "" && latest.vel_viento_ms !== undefined ? `${latest.vel_viento_ms} m/s` : "-- m/s";
+      document.getElementById("tk-temp").textContent = latest.temp_out_c !== "" && latest.temp_out_c !== undefined ? `${latest.temp_out_c} °C` : "-- °C";
+      document.getElementById("tk-hum").textContent = latest.hum_out_pct !== "" && latest.hum_out_pct !== undefined ? `${latest.hum_out_pct} %` : "-- %";
 
       const fecha = latest.fecha_local || "";
       const hora = formatearHora(latest.hora_local);
       document.getElementById("ultima-lectura").textContent = `Último registro: ${fecha} • ${hora} hrs`;
+    }
+
+    // 2. GRÁFICA HISTÓRICA EN TIEMPO REAL CON CHART.JS (BLINDADA)
+    let tipoGraficaActual = 'irradiancia';
+    let miGrafica = null;
+
+    const seriesReales = {
+      labels: [],
+      irradiancia: {
+        label: 'Irradiancia Solar (W/m²)',
+        data: [],
+        borderColor: '#ea580c',
+        backgroundColor: 'rgba(234, 88, 12, 0.15)'
+      },
+      temperatura: {
+        label: 'Temperatura Exterior (°C)',
+        data: [],
+        borderColor: '#dc2626',
+        backgroundColor: 'rgba(220, 38, 38, 0.12)'
+      },
+      viento: {
+        label: 'Velocidad de Viento (m/s)',
+        data: [],
+        borderColor: '#0284c7',
+        backgroundColor: 'rgba(2, 132, 199, 0.15)'
+      }
+    };
+
+    try {
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('historicoChart').getContext('2d');
+        miGrafica = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: [],
+            datasets: [{
+              label: seriesReales.irradiancia.label,
+              data: [],
+              borderColor: seriesReales.irradiancia.borderColor,
+              backgroundColor: seriesReales.irradiancia.backgroundColor,
+              borderWidth: 3,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, position: 'top' }
+            },
+            scales: {
+              y: { beginAtZero: true }
+            }
+          }
+        });
+      }
+    } catch (chartErr) {
+      console.warn("Chart.js no disponible:", chartErr);
+    }
+
+    function actualizarGraficaConHistorial(history, fechaDia) {
+      seriesReales.labels = history.map(item => item.hora);
+      seriesReales.irradiancia.data = history.map(item => item.irr);
+      seriesReales.temperatura.data = history.map(item => item.temp);
+      seriesReales.viento.data = history.map(item => item.viento);
+
+      if (!miGrafica) return;
+      const sel = seriesReales[tipoGraficaActual];
+      miGrafica.data.labels = seriesReales.labels;
+      miGrafica.data.datasets[0].label = `${sel.label} • ${fechaDia || ''}`;
+      miGrafica.data.datasets[0].data = sel.data;
+      miGrafica.data.datasets[0].borderColor = sel.borderColor;
+      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
+      miGrafica.update();
+    }
+
+    function cambiarGrafica(tipo, btn) {
+      tipoGraficaActual = tipo;
+      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (!miGrafica) return;
+      const sel = seriesReales[tipo];
+      miGrafica.data.datasets[0].label = sel.label;
+      miGrafica.data.datasets[0].data = sel.data;
+      miGrafica.data.datasets[0].borderColor = sel.borderColor;
+      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
+      miGrafica.update();
     }
 
     async function cargarUltimoDato() {
@@ -2039,7 +2162,6 @@
           if (Array.isArray(data.history) && data.history.length > 0) {
             actualizarGraficaConHistorial(data.history, data.latest.fecha_local);
           } else {
-            // Respaldo automático en vivo si el script aún no envía el arreglo history
             registrarPuntoEnMemoria(data.latest);
           }
         } else {
@@ -2072,102 +2194,53 @@
       actualizarGraficaConHistorial(guardado, latest.fecha_local);
     }
 
-    document.getElementById("btn-actualizar").addEventListener("click", cargarUltimoDato);
+    const btnActualizar = document.getElementById("btn-actualizar");
+    if (btnActualizar) {
+      btnActualizar.addEventListener("click", cargarUltimoDato);
+    }
     cargarUltimoDato();
     setInterval(cargarUltimoDato, INTERVALO_MS);
 
-    // 2. GRÁFICA HISTÓRICA EN TIEMPO REAL CON CHART.JS
-    const ctx = document.getElementById('historicoChart').getContext('2d');
-    let tipoGraficaActual = 'irradiancia';
-
-    const seriesReales = {
-      labels: [],
-      irradiancia: {
-        label: 'Irradiancia Solar (W/m²)',
-        data: [],
-        borderColor: '#ea580c',
-        backgroundColor: 'rgba(234, 88, 12, 0.15)'
-      },
-      temperatura: {
-        label: 'Temperatura Exterior (°C)',
-        data: [],
-        borderColor: '#dc2626',
-        backgroundColor: 'rgba(220, 38, 38, 0.12)'
-      },
-      viento: {
-        label: 'Velocidad de Viento (m/s)',
-        data: [],
-        borderColor: '#0284c7',
-        backgroundColor: 'rgba(2, 132, 199, 0.15)'
-      }
-    };
-
-    let miGrafica = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: seriesReales.irradiancia.label,
-          data: [],
-          borderColor: seriesReales.irradiancia.borderColor,
-          backgroundColor: seriesReales.irradiancia.backgroundColor,
-          borderWidth: 3,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-          fill: true,
-          tension: 0.3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true, position: 'top' }
-        },
-        scales: {
-          y: { beginAtZero: true }
-        }
-      }
-    });
-
-    function actualizarGraficaConHistorial(history, fechaDia) {
-      seriesReales.labels = history.map(item => item.hora);
-      seriesReales.irradiancia.data = history.map(item => item.irr);
-      seriesReales.temperatura.data = history.map(item => item.temp);
-      seriesReales.viento.data = history.map(item => item.viento);
-
-      const sel = seriesReales[tipoGraficaActual];
-      miGrafica.data.labels = seriesReales.labels;
-      miGrafica.data.datasets[0].label = `${sel.label} • ${fechaDia || ''}`;
-      miGrafica.data.datasets[0].data = sel.data;
-      miGrafica.data.datasets[0].borderColor = sel.borderColor;
-      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
-      miGrafica.update();
-    }
-
-    function cambiarGrafica(tipo, btn) {
-      tipoGraficaActual = tipo;
-      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-
-      const sel = seriesReales[tipo];
-      miGrafica.data.datasets[0].label = sel.label;
-      miGrafica.data.datasets[0].data = sel.data;
-      miGrafica.data.datasets[0].borderColor = sel.borderColor;
-      miGrafica.data.datasets[0].backgroundColor = sel.backgroundColor;
-      miGrafica.update();
-    }
-
-    // 3. CARRUSEL AUTOMÁTICO DEL HERO BANNER
+    // 3. CARRUSEL AUTOMÁTICO Y MANUAL DEL HERO BANNER + DETECCIÓN DE FOTOS LOCALES
     const slides = document.querySelectorAll('.hero-slide');
     const captionEl = document.getElementById('slide-caption');
     let currentSlide = 0;
 
-    setInterval(() => {
+    // Buscar fotos locales de los slides (.jpg, .jpeg, .png) si existen en GitHub
+    slides.forEach(slide => {
+      const base = slide.getAttribute('data-base');
+      if (!base) return;
+      const exts = ['jpg', 'jpeg', 'png', 'JPG', 'JPEG'];
+      let idx = 0;
+      const probarSlide = () => {
+        if (idx >= exts.length) return;
+        const testImg = new Image();
+        const url = `${base}.${exts[idx++]}`;
+        testImg.onload = () => {
+          slide.style.backgroundImage = `url('${url}')`;
+        };
+        testImg.onerror = probarSlide;
+        testImg.src = url;
+      };
+      probarSlide();
+    });
+
+    function mostrarSlide(nuevoIndice) {
+      if (!slides.length) return;
       slides[currentSlide].classList.remove('active');
-      currentSlide = (currentSlide + 1) % slides.length;
+      currentSlide = (nuevoIndice + slides.length) % slides.length;
       slides[currentSlide].classList.add('active');
-      captionEl.textContent = slides[currentSlide].getAttribute('data-caption');
+      if (captionEl) {
+        captionEl.textContent = slides[currentSlide].getAttribute('data-caption') || '';
+      }
+    }
+
+    function cambiarSlideManual(direccion) {
+      mostrarSlide(currentSlide + direccion);
+    }
+
+    setInterval(() => {
+      mostrarSlide(currentSlide + 1);
     }, 5500);
 
     // 4. CONTROL DE VENTANAS MODALES Y MENÚ MÓVIL
@@ -2200,7 +2273,7 @@
       const vEquip = document.getElementById('vista-equipamiento');
       const vRicai = document.getElementById('vista-ricai');
       const navMenu = document.getElementById('nav-menu');
-      navMenu.classList.remove('show');
+      if (navMenu) navMenu.classList.remove('show');
 
       vInicio.classList.add('hidden');
       vEquip.classList.add('hidden');
@@ -2219,7 +2292,7 @@
 
     function filtrarEquipos(categoria, btn) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
 
       document.querySelectorAll('.catalog-card').forEach(card => {
         if (categoria === 'todos' || card.getAttribute('data-cat') === categoria) {
